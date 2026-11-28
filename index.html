@@ -177,14 +177,15 @@ zie je wel waar je verder zoeken kan.
 
 Hartelijke groet,
 Sint en Piet`;
-const DEFAULT_TOAST = 'Notitieboek aangesloten. Kijk onder het toetsenbord.';
+const DEFAULT_TOAST = 'Kijk onder het toetsenbord.';
+const OLD_TOAST = 'Notitieboek aangesloten. Kijk onder het toetsenbord.';
 
 /* ---------- opslaan ---------- */
 function load(k, d){ try{ const v = localStorage.getItem('sintbook.'+k); return v === null ? d : v; }catch(e){ return d; } }
 function save(k, v){ try{ localStorage.setItem('sintbook.'+k, v); }catch(e){} }
 $('name').value = load('name','');
 $('poemText').value = load('poem', DEFAULT_POEM);
-$('toastText').value = load('toast', DEFAULT_TOAST);
+$('toastText').value = load('toast', DEFAULT_TOAST) === OLD_TOAST ? DEFAULT_TOAST : load('toast', DEFAULT_TOAST);
 $('tapFallback').checked = load('tap','1') === '1';
 ['name','poemText','toastText'].forEach(id => $(id).addEventListener('input', () => save(id === 'poemText' ? 'poem' : id === 'toastText' ? 'toast' : 'name', $(id).value)));
 $('tapFallback').addEventListener('change', () => save('tap', $('tapFallback').checked ? '1' : '0'));
