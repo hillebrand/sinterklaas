@@ -165,25 +165,49 @@ const EVT_FROM_MB = 'e95d9775-251d-470a-a062-fa1922dfa9a8';
 const EVT_REQ = 'e95d23c4-251d-470a-a062-fa1922dfa9a8';
 const SINTBOOK_EVT = 9100;
 const DEFAULT_POEM =
-`Sint zag jou het hele jaar
-sparen, euro na euro, heel bijzonder.
-Een laptop, dat is jouw doel, maar
-dit exemplaar is een kartonnen wonder.
+`Zwoegen en ploeteren, Evelien heeft het zwaar,
+school en een krantenwijk, dat doet ze gewoon maar.
+Sint kan die noeste arbeid wel waarderen,
+maar voor hobby's moet je ook wat tijd reserveren.
 
-Het is geen echte, dat zie je meteen,
-maar er zit meer in dan karton alleen.
-Druk nog één keer op Enter, en dan
-zie je wel waar je verder zoeken kan.
+Websites bouwen vond je leuk om te doen,
+dat typte je weg als een echte kampioen.
+Maar kom je nog toe aan je gitaar?
+Die staat in de hoek, al bijna een jaar.
 
-Hartelijke groet,
+Vrije tijd, dat is er tegenwoordig niet meer bij,
+want elke verdiende euro gaat netjes opzij.
+Je spaart voor een laptop, dat weet Sint heel goed,
+en hij vindt het knap, hoe je dat allemaal doet.
+
+Dus bouwden de Pieten alvast dit exemplaar,
+een heuse SintBook Pro, en kijk: hij is klaar!
+Hij start keurig op en toont dit gedicht,
+al blijft de echte MacBook nog even uit zicht.
+
+Tot die MacBook op je bureau staat,
+is het pen en papier, zo retro als het gaat.
+Geen updates, geen accu, geen wifi die zeurt:
+een pen loopt nooit vast, wat er ook gebeurt.
+
+Sint heeft iets in deze laptop gedaan:
+een notitieboek, om meteen mee aan de slag te gaan.
+Is een schets niet zo mooi? Geen drama, geen paniek:
+vervang gewoon het vel en maak iets unieks.
+
+Een liedje, een website, een lijstje, een plan,
+schrijf het maar op, dan komt er wat van.
+Druk nog één keer op Enter en kijk eens goed:
+de melding vertelt je waar je zoeken moet.
+
 Sint en Piet`;
 const DEFAULT_TOAST = 'Kijk onder het toetsenbord.';
 const OLD_TOAST = 'Notitieboek aangesloten. Kijk onder het toetsenbord.';
 
 /* ---------- opslaan ---------- */
-function load(k, d){ try{ const v = localStorage.getItem('sintbook.'+k); return v === null ? d : v; }catch(e){ return d; } }
-function save(k, v){ try{ localStorage.setItem('sintbook.'+k, v); }catch(e){} }
-$('name').value = load('name','');
+function load(k, d){ try{ const v = localStorage.getItem('sintbook.v2.'+k); return v === null ? d : v; }catch(e){ return d; } }
+function save(k, v){ try{ localStorage.setItem('sintbook.v2.'+k, v); }catch(e){} }
+$('name').value = load('name','Evelien');
 $('poemText').value = load('poem', DEFAULT_POEM);
 $('toastText').value = load('toast', DEFAULT_TOAST) === OLD_TOAST ? DEFAULT_TOAST : load('toast', DEFAULT_TOAST);
 $('tapFallback').checked = load('tap','1') === '1';
