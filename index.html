@@ -172,7 +172,7 @@ maar voor hobby's moet je ook wat tijd reserveren.
 
 Websites bouwen vond je leuk om te doen,
 dat typte je weg als een echte kampioen.
-Maar kom je nog toe aan je gitaar?
+En kom je nog toe aan je gitaar?
 Die staat in de hoek, al bijna een jaar.
 
 Vrije tijd, dat is er tegenwoordig niet meer bij,
@@ -205,8 +205,8 @@ const DEFAULT_TOAST = 'Kijk onder het toetsenbord.';
 const OLD_TOAST = 'Notitieboek aangesloten. Kijk onder het toetsenbord.';
 
 /* ---------- opslaan ---------- */
-function load(k, d){ try{ const v = localStorage.getItem('sintbook.v2.'+k); return v === null ? d : v; }catch(e){ return d; } }
-function save(k, v){ try{ localStorage.setItem('sintbook.v2.'+k, v); }catch(e){} }
+function load(k, d){ try{ const v = localStorage.getItem('sintbook.v3.'+k); return v === null ? d : v; }catch(e){ return d; } }
+function save(k, v){ try{ localStorage.setItem('sintbook.v3.'+k, v); }catch(e){} }
 $('name').value = load('name','Evelien');
 $('poemText').value = load('poem', DEFAULT_POEM);
 $('toastText').value = load('toast', DEFAULT_TOAST) === OLD_TOAST ? DEFAULT_TOAST : load('toast', DEFAULT_TOAST);
