@@ -160,6 +160,10 @@ button.primary{background:var(--red);border-color:var(--red);font-weight:600;pad
 const $ = id => document.getElementById(id);
 const BOOT_MS = 9000;
 const UART = '6e400001-b5a3-f393-e0a9-e50e24dcca9e';
+const EVT_SVC = 'e95d93af-251d-470a-a062-fa1922dfa9a8';
+const EVT_FROM_MB = 'e95d9775-251d-470a-a062-fa1922dfa9a8';
+const EVT_REQ = 'e95d23c4-251d-470a-a062-fa1922dfa9a8';
+const SINTBOOK_EVT = 9100;
 const DEFAULT_POEM =
 `Sint zag jou het hele jaar
 sparen, euro na euro, heel bijzonder.
@@ -269,8 +273,8 @@ function btStatus(text, cls){ const s = $('btStatus'); s.textContent = text; s.c
 async function connect(all){
   if(!navigator.bluetooth){ btStatus('Bluetooth werkt niet op deze pagina. Open hem via je eigen https-adres in Chrome op Android.', 'warn'); return; }
   try{
-    const opts = all ? { acceptAllDevices:true, optionalServices:[UART] }
-                     : { filters:[{ namePrefix:'BBC micro:bit' }, { services:[UART] }], optionalServices:[UART] };
+    const opts = all ? { acceptAllDevices:true, optionalServices:[UART, EVT_SVC] }
+                     : { filters:[{ namePrefix:'BBC micro:bit' }, { services:[UART] }], optionalServices:[UART, EVT_SVC] };
     device = await navigator.bluetooth.requestDevice(opts);
     device.addEventListener('gattserverdisconnected', onDisconnect);
     await attach();
@@ -286,17 +290,41 @@ $('connectAll').addEventListener('click', () => connect(true));
 async function attach(){
   btStatus('Verbinden…');
   const server = await device.gatt.connect();
-  const svc = await server.getPrimaryService(UART);
-  const chars = await svc.getCharacteristics();
   let listening = false;
-  for(const c of chars){
-    if(c.properties.notify || c.properties.indicate){
-      await c.startNotifications();
-      c.addEventListener('characteristicvaluechanged', onData);
-      listening = true;
-    }
+  // 1. Event-dienst (zuinig, werkt op de V1)
+  try{
+    const ev = await server.getPrimaryService(EVT_SVC);
+    const fromMb = await ev.getCharacteristic(EVT_FROM_MB);
+    await fromMb.startNotifications();
+    fromMb.addEventListener('characteristicvaluechanged', onEvent);
+    const req = await ev.getCharacteristic(EVT_REQ);
+    const reg = new DataView(new ArrayBuffer(4));
+    reg.setUint16(0, SINTBOOK_EVT, true); reg.setUint16(2, 0, true);
+    await req.writeValue(reg.buffer);
+    listening = true;
+  }catch(e){}
+  // 2. UART als reserve (oudere code op de micro:bit)
+  if(!listening){
+    try{
+      const svc = await server.getPrimaryService(UART);
+      for(const c of await svc.getCharacteristics()){
+        if(c.properties.notify || c.properties.indicate){
+          await c.startNotifications();
+          c.addEventListener('characteristicvaluechanged', onData);
+          listening = true;
+        }
+      }
+    }catch(e){}
   }
-  btStatus(listening ? 'Verbonden ✓ druk eens op Enter om te testen' : 'Verbonden, maar geen UART gevonden. Staat de Bluetooth UART-service aan?', listening ? 'ok' : 'warn');
+  btStatus(listening ? 'Verbonden ✓ druk op de gele knop of op A/B om te testen' : 'Verbonden, maar de micro:bit stuurt geen knoppen door. Staat de nieuwste code erop?', listening ? 'ok' : 'warn');
+}
+function onEvent(e){
+  const v = e.target.value;
+  for(let o = 0; o + 3 < v.byteLength; o += 4){
+    if(v.getUint16(o, true) !== SINTBOOK_EVT) continue;
+    const val = v.getUint16(o + 2, true);
+    if(val === 1) command('P'); else if(val === 2) command('E');
+  }
 }
 function onDisconnect(){
   btStatus('Verbinding weg, opnieuw verbinden…', 'warn');

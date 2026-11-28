@@ -25,7 +25,9 @@ let powerVerstuurd = false
 let enterVorig = false
 
 // Zuinig voor de micro:bit V1: geen pauzes in handlers, alles in één lus.
-bluetooth.startUartService()
+// Geen UART (te zwaar voor de V1): de knoppen gaan als micro:bit-events naar de telefoon.
+// Event 9100: waarde 1 = power, waarde 2 = Enter.
+const SINTBOOK = 9100
 basic.showIcon(IconNames.Heart)
 basic.pause(1000)
 basic.clearScreen()
@@ -51,7 +53,7 @@ basic.forever(function () {
         }
         if (!(powerVerstuurd) && input.runningTime() - powerSinds >= 1000) {
             if (verbonden) {
-                bluetooth.uartWriteString("P\n")
+                control.raiseEvent(SINTBOOK, 1)
                 led.plot(4, 0)
             }
             powerVerstuurd = true
@@ -66,7 +68,7 @@ basic.forever(function () {
     // Enter: knop A of B (één keer per druk)
     let enterNu = input.buttonIsPressed(Button.A) || input.buttonIsPressed(Button.B)
     if (enterNu && !(enterVorig) && verbonden) {
-        bluetooth.uartWriteString("E\n")
+        control.raiseEvent(SINTBOOK, 2)
     }
     if (enterNu) {
         led.plot(4, 4)
