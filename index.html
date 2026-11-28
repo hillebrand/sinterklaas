@@ -200,7 +200,8 @@ $('soundFile').addEventListener('change', e => {
   if(!f){ fileAudio = null; return; }
   fileAudio = new Audio(URL.createObjectURL(f));
   fileAudio.preload = 'auto';
-  $('soundStatus').textContent = 'Gekozen: ' + f.name;
+  fileAudio.load();
+  $('soundStatus').textContent = 'Gekozen: ' + f.name + '. Tik op Test geluid (nog eens tikken = stoppen).';
 });
 function chime(){
   const c = audioCtx(); if(!c) return;
@@ -229,15 +230,33 @@ function ping(){
     o.connect(g); g.connect(c.destination); o.start(t + i*0.12); o.stop(t + i*0.12 + 1);
   });
 }
+let wantSound = false;
 function playStartup(){
-  if(fileAudio){ fileAudio.currentTime = 0; fileAudio.play().catch(chime); }
-  else chime();
+  const c = audioCtx(); if(c && c.state === 'suspended') c.resume();
+  if(!fileAudio){ chime(); return; }
+  wantSound = true;
+  fileAudio.muted = false;
+  fileAudio.currentTime = 0;
+  fileAudio.play().catch(e => {
+    if(e && e.name === 'AbortError') return;
+    $('soundStatus').textContent = 'Bestand speelt niet af (' + (e && e.name ? e.name : e) + '), het eigen akkoord speelt nu.';
+    chime();
+  });
 }
 function unlockAudio(){
   const c = audioCtx(); if(c && c.state === 'suspended') c.resume();
-  if(fileAudio){ fileAudio.muted = true; fileAudio.play().then(() => { fileAudio.pause(); fileAudio.currentTime = 0; fileAudio.muted = false; }).catch(() => { fileAudio.muted = false; }); }
+  if(!fileAudio) return;
+  wantSound = false;
+  fileAudio.muted = true;
+  fileAudio.play().then(() => {
+    if(!wantSound){ fileAudio.pause(); fileAudio.currentTime = 0; }
+    fileAudio.muted = false;
+  }).catch(() => { fileAudio.muted = false; });
 }
-$('testSound').addEventListener('click', () => { unlockAudio(); playStartup(); });
+$('testSound').addEventListener('click', () => {
+  if(fileAudio && !fileAudio.paused){ fileAudio.pause(); fileAudio.currentTime = 0; return; }
+  playStartup();
+});
 
 /* ---------- scherm wakker houden ---------- */
 let wakeLock = null;
