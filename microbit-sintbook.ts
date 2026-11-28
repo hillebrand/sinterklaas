@@ -12,58 +12,41 @@
 //
 // De code meet bij het opstarten de ruststand van de gele knop en reageert op elke
 // afwijking daarvan. Druk de knop dus niet in terwijl de micro:bit opstart.
+// Het middelste lampje brandt zolang de telefoon verbonden is.
 
 let verbonden = false
 let powerRust = 0
 let powerSinds = 0
 let powerVerstuurd = false
+let enterVorig = false
 
+// Zuinig voor de micro:bit V1: geen pauzes in handlers, alles in één lus.
 bluetooth.startUartService()
-// Kort hartje bij het opstarten: zo zie je dat dit programma draait.
 basic.showIcon(IconNames.Heart)
 basic.pause(1000)
 basic.clearScreen()
 
 bluetooth.onBluetoothConnected(function () {
     verbonden = true
-    basic.showIcon(IconNames.Yes)
-    basic.pause(600)
-    basic.clearScreen()
+    led.plot(2, 2)
 })
-
 bluetooth.onBluetoothDisconnected(function () {
     verbonden = false
-    basic.showIcon(IconNames.No)
-    basic.pause(600)
-    basic.clearScreen()
-})
-
-// Enter: knop A of B
-function enter() {
-    if (verbonden) {
-        bluetooth.uartWriteLine("E")
-    }
-}
-input.onButtonPressed(Button.A, function () {
-    enter()
-})
-input.onButtonPressed(Button.B, function () {
-    enter()
+    led.unplot(2, 2)
 })
 
 basic.pause(300)
 powerRust = pins.digitalReadPin(DigitalPin.P0)
 
-// Power: gele knop 1 seconde vasthouden
 basic.forever(function () {
-    let p = pins.digitalReadPin(DigitalPin.P0)
-    if (p != powerRust) {
+    // Power: gele knop 1 seconde vasthouden
+    if (pins.digitalReadPin(DigitalPin.P0) != powerRust) {
         if (powerSinds == 0) {
             powerSinds = input.runningTime()
         }
         if (!(powerVerstuurd) && input.runningTime() - powerSinds >= 1000) {
             if (verbonden) {
-                bluetooth.uartWriteLine("P")
+                bluetooth.uartWriteString("P\n")
             }
             powerVerstuurd = true
         }
@@ -71,5 +54,12 @@ basic.forever(function () {
         powerSinds = 0
         powerVerstuurd = false
     }
-    basic.pause(20)
+
+    // Enter: knop A of B (één keer per druk)
+    let enterNu = input.buttonIsPressed(Button.A) || input.buttonIsPressed(Button.B)
+    if (enterNu && !(enterVorig) && verbonden) {
+        bluetooth.uartWriteString("E\n")
+    }
+    enterVorig = enterNu
+    basic.pause(30)
 })
