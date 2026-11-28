@@ -311,6 +311,10 @@ function onData(e){
   if(rx === 'P' || rx === 'E'){ command(rx); rx = ''; }
 }
 function command(c){
+  if(mode === 'setup'){
+    if(c === 'P' || c === 'E') btStatus('Verbonden ✓ ontvangen: ' + (c === 'P' ? 'Power' : 'Enter') + ' (' + new Date().toLocaleTimeString('nl-NL') + ')', 'ok');
+    return;
+  }
   if(c === 'P') power();
   else if(c === 'E') enter();
 }

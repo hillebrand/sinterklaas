@@ -12,7 +12,11 @@
 //
 // De code meet bij het opstarten de ruststand van de gele knop en reageert op elke
 // afwijking daarvan. Druk de knop dus niet in terwijl de micro:bit opstart.
-// Het middelste lampje brandt zolang de telefoon verbonden is.
+// Lampjes ter controle:
+//   midden          = telefoon verbonden
+//   linksboven      = gele knop wordt gezien
+//   rechtsboven     = power is naar de telefoon verstuurd
+//   rechtsonder     = knop A of B ingedrukt
 
 let verbonden = false
 let powerRust = 0
@@ -41,16 +45,20 @@ powerRust = pins.digitalReadPin(DigitalPin.P0)
 basic.forever(function () {
     // Power: gele knop 1 seconde vasthouden
     if (pins.digitalReadPin(DigitalPin.P0) != powerRust) {
+        led.plot(0, 0)
         if (powerSinds == 0) {
             powerSinds = input.runningTime()
         }
         if (!(powerVerstuurd) && input.runningTime() - powerSinds >= 1000) {
             if (verbonden) {
                 bluetooth.uartWriteString("P\n")
+                led.plot(4, 0)
             }
             powerVerstuurd = true
         }
     } else {
+        led.unplot(0, 0)
+        led.unplot(4, 0)
         powerSinds = 0
         powerVerstuurd = false
     }
@@ -59,6 +67,11 @@ basic.forever(function () {
     let enterNu = input.buttonIsPressed(Button.A) || input.buttonIsPressed(Button.B)
     if (enterNu && !(enterVorig) && verbonden) {
         bluetooth.uartWriteString("E\n")
+    }
+    if (enterNu) {
+        led.plot(4, 4)
+    } else {
+        led.unplot(4, 4)
     }
     enterVorig = enterNu
     basic.pause(30)
