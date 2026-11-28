@@ -21,6 +21,9 @@ let powerSinds = 0
 let powerVerstuurd = false
 
 bluetooth.startUartService()
+// Kort hartje bij het opstarten: zo zie je dat dit programma draait.
+basic.showIcon(IconNames.Heart)
+basic.pause(1000)
 basic.clearScreen()
 
 bluetooth.onBluetoothConnected(function () {

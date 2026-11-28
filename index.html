@@ -116,6 +116,7 @@ button.primary{background:var(--red);border-color:var(--red);font-weight:600;pad
     <div class="field"><span class="lbl">micro:bit</span>
       <div class="row">
         <button type="button" id="connect">Verbind micro:bit</button>
+        <button type="button" id="connectAll">Toon alle apparaten</button>
         <span class="status" id="btStatus">Niet verbonden</span>
       </div>
       <label class="check"><input type="checkbox" id="tapFallback" checked> Tikken op het scherm als reserve (1 sec vasthouden = power, tik = Enter)</label>
@@ -246,10 +247,12 @@ document.addEventListener('visibilitychange', () => { if(document.visibilityStat
 /* ---------- micro:bit via Bluetooth ---------- */
 let device = null, rx = '', retryTimer = null;
 function btStatus(text, cls){ const s = $('btStatus'); s.textContent = text; s.className = 'status' + (cls ? ' ' + cls : ''); }
-$('connect').addEventListener('click', async () => {
+async function connect(all){
   if(!navigator.bluetooth){ btStatus('Bluetooth werkt niet op deze pagina. Open hem via je eigen https-adres in Chrome op Android.', 'warn'); return; }
   try{
-    device = await navigator.bluetooth.requestDevice({ filters:[{ namePrefix:'BBC micro:bit' }], optionalServices:[UART] });
+    const opts = all ? { acceptAllDevices:true, optionalServices:[UART] }
+                     : { filters:[{ namePrefix:'BBC micro:bit' }, { services:[UART] }], optionalServices:[UART] };
+    device = await navigator.bluetooth.requestDevice(opts);
     device.addEventListener('gattserverdisconnected', onDisconnect);
     await attach();
   }catch(e){
@@ -258,7 +261,9 @@ $('connect').addEventListener('click', async () => {
     else if(/permissions policy|SecurityError/i.test(msg + (e && e.name))) btStatus('Bluetooth is hier geblokkeerd (preview). Open de pagina via je eigen https-adres, bijvoorbeeld Netlify.', 'warn');
     else btStatus('Verbinden mislukt: ' + msg, 'warn');
   }
-});
+}
+$('connect').addEventListener('click', () => connect(false));
+$('connectAll').addEventListener('click', () => connect(true));
 async function attach(){
   btStatus('Verbinden…');
   const server = await device.gatt.connect();
