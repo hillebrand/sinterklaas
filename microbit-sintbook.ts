@@ -36,6 +36,9 @@ bluetooth.onBluetoothDisconnected(function () {
     verbonden = false
 })
 
+// De knopmodule heeft een eigen weerstand; de interne van de micro:bit uitzetten,
+// anders blijft pin 0 op batterijen tussen aan en uit hangen.
+pins.setPull(DigitalPin.P0, PinPullMode.PullNone)
 basic.pause(300)
 powerRust = pins.digitalReadPin(DigitalPin.P0)
 
