@@ -11,7 +11,7 @@
 //   Gele drukknop (power, 1 seconde vasthouden): S -> pin 0,  + -> 3V,  - -> GND
 //   Knop A of B op de micro:bit: Enter
 //
-// Bij het opstarten verschijnt 1 seconde een hartje, daarna blijven alle lampjes uit.
+// Bij het opstarten verschijnt 1 seconde een vierkant, daarna blijven alle lampjes uit.
 // Druk de gele knop niet in terwijl de micro:bit opstart.
 // Event 9100: waarde 1 = power, waarde 2 = Enter.
 
@@ -25,7 +25,7 @@ const SINTBOOK = 9100
 const VASTHOUDEN = 1000   // ms dat de gele knop ingedrukt moet blijven
 const HAPERING = 200      // korte onderbrekingen (wiebelend contact) tot zo lang negeren
 
-basic.showIcon(IconNames.Heart)
+basic.showIcon(IconNames.Square)
 basic.pause(1000)
 basic.clearScreen()
 
