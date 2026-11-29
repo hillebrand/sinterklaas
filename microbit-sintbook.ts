@@ -8,7 +8,7 @@
 //    Op een Mac via een USB-hub mislukt het flashen soms; gebruik dan een pc zonder hub.
 //
 // Bediening:
-//   Gele drukknop (power, 1 seconde vasthouden): S -> pin 0,  + -> 3V,  - -> GND
+//   Gele drukknop (power, 0,5 seconde vasthouden): S -> pin 0,  + -> 3V,  - -> GND
 //   Knop A of B op de micro:bit: Enter
 //
 // Bij het opstarten verschijnt 1 seconde een vierkant, daarna blijven alle lampjes uit.
@@ -22,7 +22,7 @@ let laatstIngedrukt = 0
 let powerVerstuurd = false
 let enterVorig = false
 const SINTBOOK = 9100
-const VASTHOUDEN = 1000   // ms dat de gele knop ingedrukt moet blijven
+const VASTHOUDEN = 500    // ms dat de gele knop ingedrukt moet blijven
 const HAPERING = 200      // korte onderbrekingen (wiebelend contact) tot zo lang negeren
 
 basic.showIcon(IconNames.Square)
