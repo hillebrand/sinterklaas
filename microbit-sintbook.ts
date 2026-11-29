@@ -18,9 +18,12 @@
 let verbonden = false
 let powerRust = 0
 let powerSinds = 0
+let laatstIngedrukt = 0
 let powerVerstuurd = false
 let enterVorig = false
 const SINTBOOK = 9100
+const VASTHOUDEN = 1000   // ms dat de gele knop ingedrukt moet blijven
+const HAPERING = 200      // korte onderbrekingen (wiebelend contact) tot zo lang negeren
 
 basic.showIcon(IconNames.Heart)
 basic.pause(1000)
@@ -37,20 +40,23 @@ basic.pause(300)
 powerRust = pins.digitalReadPin(DigitalPin.P0)
 
 basic.forever(function () {
-    // Power: gele knop 1 seconde vasthouden
+    let nu = input.runningTime()
+
+    // Power: gele knop 1 seconde vasthouden, korte haperingen tellen niet als loslaten
     if (pins.digitalReadPin(DigitalPin.P0) != powerRust) {
         if (powerSinds == 0) {
-            powerSinds = input.runningTime()
+            powerSinds = nu
         }
-        if (!(powerVerstuurd) && input.runningTime() - powerSinds >= 1000) {
-            if (verbonden) {
-                control.raiseEvent(SINTBOOK, 1)
-            }
-            powerVerstuurd = true
-        }
-    } else {
+        laatstIngedrukt = nu
+    } else if (powerSinds != 0 && nu - laatstIngedrukt > HAPERING) {
         powerSinds = 0
         powerVerstuurd = false
+    }
+    if (powerSinds != 0 && !(powerVerstuurd) && laatstIngedrukt - powerSinds >= VASTHOUDEN) {
+        if (verbonden) {
+            control.raiseEvent(SINTBOOK, 1)
+        }
+        powerVerstuurd = true
     }
 
     // Enter: knop A of B (één keer per druk)
@@ -59,5 +65,5 @@ basic.forever(function () {
         control.raiseEvent(SINTBOOK, 2)
     }
     enterVorig = enterNu
-    basic.pause(30)
+    basic.pause(20)
 })
